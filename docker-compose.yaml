@@ -1,0 +1,56 @@
+# compose.yaml
+name: influxdb3
+services:
+  influxdb3-core:
+    container_name: influxdb3-core
+    image: influxdb:3-core
+    ports:
+      - 8181:8181
+    command:
+      - influxdb3
+      - serve
+      - --node-id=node0
+      - --object-store=file
+      - --data-dir=/var/lib/influxdb3/data
+      - --plugin-dir=/var/lib/influxdb3/plugins
+    volumes:
+      - type: bind
+        source: ~/.influxdb3/core/data
+        target: /var/lib/influxdb3/data
+      - type: bind
+        source: ~/.influxdb3/core/plugins
+        target: /var/lib/influxdb3/plugins
+    environment:
+      INFLUXDB_ADMIN_USER: admin
+      INFLUXDB_ADMIN_PASSWORD: 04012002
+      INFLUXDB_ADMIN_TOKEN: apiv3_NWgZ5TesBO0veHEuGeqX2Cd1B4jiRg0uBKmAFFAGVVg1C86gMR8sCOQY1ky_Jm-3f2pxzfHVaYlc3Q67ujXhpA
+      INFLUXDB_ORG: Unity
+  fastapi:
+    container_name: fastapi
+    image: vkrm:latest
+    build: .
+    restart: unless-stopped
+    ports:
+      - 8000:8000
+    depends_on:
+      - influxdb3-core
+    volumes:
+      - .:/app
+    working_dir: /app
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  worker:
+    build: .
+    command: python worker/worker.py
+    depends_on:
+      - rabbitmq
+      - influxdb3-core
+    environment:
+      RABBITMQ_HOST: rabbitmq
+
+volumes:
+  explorer_db:
