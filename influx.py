@@ -56,3 +56,23 @@ def query_test_logs(limit: int = 10):
     except Exception as e:
         print(f"Query error: {e}")
         # Return mock data as fallback
+
+
+def write_metrics(batch):
+    write_api = get_client()
+    points = []
+    for metric in batch.metrics:
+        point = Point(metric.measurement)
+        for tag_name, tag_value in metric.tags.items():
+            point.tag(tag_name, str(tag_value))
+        for field_name, field_value in metric.fields.items():
+            point.field(field_name, field_value)
+        if metric.timestamp_ns is not None:
+            point.time(
+                datetime.utcfromtimestamp(metric.timestamp_ns / 1e9),
+                WritePrecision.NS,
+            )
+        else:
+            point.time(datetime.utcnow(), WritePrecision.NS)
+        points.append(point)
+    write_api.write(database=INFLUX_DATABASE, record=points)
