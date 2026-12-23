@@ -22,7 +22,7 @@ services:
         target: /var/lib/influxdb3/plugins
     environment:
       INFLUXDB_ADMIN_USER: admin
-      INFLUXDB_ADMIN_PASSWORD: 04012002
+      INFLUXDB_ADMIN_PASSWORD: password
       INFLUXDB_ADMIN_TOKEN: apiv3_NWgZ5TesBO0veHEuGeqX2Cd1B4jiRg0uBKmAFFAGVVg1C86gMR8sCOQY1ky_Jm-3f2pxzfHVaYlc3Q67ujXhpA
       INFLUXDB_ORG: Unity
   fastapi:
